@@ -67,7 +67,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <style>#chars,#maps{max-height:34vh;overflow-y:auto}</style></head><body>
 <div id="home"><h1>EcoBrawl</h1><p>สัตว์ป่า สัตว์น้ำ และสัตว์ปีกจากทั่วโลก มาประลองกัน</p><div id="parade"></div>
 <div id="modes"><button data-m="bot">สู้กับบอท<small>ฝึกมือคนเดียว</small></button><button data-m="two">2 คน เครื่องเดียว<small>ใช้คีย์บอร์ดร่วมกัน</small></button><button data-m="surv">Survival<small>สู้ต่อเนื่อง ล้มให้ได้มากที่สุด</small></button><button data-m="team">2v2<small>สู้เป็นทีม กับคนหรือบอท</small></button><button data-m="train">Training<small>ซ้อมท่าและคอมโบ</small></button><button data-m="watch">บอท vs บอท<small>นั่งดูบอทสู้กัน</small></button><button data-m="net">ออนไลน์<small>ชวนเพื่อนด้วยรหัสห้อง</small></button></div>
-<details><summary>วิธีเล่น</summary>ผู้เล่น 1: A D เดิน, W กระโดด, S ลง, F ต่อย, G หนัก, H พุ่ง, R T ท่าพิเศษ<br>ผู้เล่น 2: ลูกศร, K, L, ; และ O P<br>มือถือ: ใช้ปุ่มบนจอ ถือแนวนอน</details></div>
+<details><summary>วิธีเล่น</summary>ผู้เล่น 1: A D เดิน, W กระโดด, S ลง, F ต่อย, G หนัก, H หลบ (ตีเบาโดนแล้วกดต่อได้ 3 ครั้ง), R T ท่าพิเศษ<br>ผู้เล่น 2: ลูกศร, K, L, ; และ O P<br>มือถือ: ใช้ปุ่มบนจอ ถือแนวนอน</details></div>
 <div id="online" class="col" hidden><h1>ออนไลน์</h1><button id="make">สร้างห้อง</button><input id="code" inputmode="numeric" maxlength="4" placeholder="รหัส 4 ตัว" aria-label="รหัสห้อง"><button id="join">เข้าห้อง</button></div>
 <div id="lobby" hidden><h3 id="msg"></h3><div id="versus"><div class="card" id="p0"></div><b>VS</b><div class="card" id="p1"></div></div><div class="grid" id="chars"></div><p id="opts"></p><p id="maps"></p><button id="go">เริ่มต่อสู้</button></div>
 <div id="game" hidden><div id="view"><canvas id="gl"></canvas><canvas id="hud" width="960" height="540"></canvas></div><button id="reset" hidden>รีเซ็ตการซ้อม</button><button id="again" hidden>สู้อีกรอบ</button><button id="repick" hidden>เลือกสัตว์</button></div>
@@ -76,7 +76,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <button data-k="KeyF" style="--s:92px;--r:18px;--b:30px;--c:#c4382c">ต่อย</button>
 <button data-k="KeyW" style="--s:74px;--r:22px;--b:136px;--c:#2a7ab8">โดด</button>
 <button data-k="KeyG" style="--s:70px;--r:122px;--b:18px;--c:#b86a1c">หนัก</button>
-<button data-k="KeyH" style="--s:60px;--r:118px;--b:102px;--c:#4a4a58">พุ่ง</button>
+<button data-k="KeyH" style="--s:60px;--r:118px;--b:102px;--c:#4a4a58">หลบ</button>
 <button data-k="KeyR" style="--s:62px;--r:204px;--b:30px;--c:#6a3a9a">ท่า 1</button>
 <button data-k="KeyT" style="--s:62px;--r:108px;--b:176px;--c:#6a3a9a">ท่า 2</button></div>
 <script>
@@ -1050,7 +1050,7 @@ if(nr)f.dir=Math.sign(dx)||1;
 const lazy=mode!='surv'&&!lv&&!off&&t%90<35;
 const vert=!off&&Math.abs(dx)<32&&Math.abs(o.y-f.y)>30&&Math.abs(o.y-f.y)<80;
 if(vert&&r<.08*k)return{w:o.y<f.y,d:o.y>f.y,a:1};
-return{d:!off&&o.y>f.y+30&&f.y<P[0][1]-5&&r<.1,l:!lazy&&dx<-30,r:!lazy&&dx>30,u:(off&&f.vy>1&&r<.2*k)||(o.y<f.y-30&&r<.04*k),a:nr&&r<.07*k,h:nr&&r<.025*k,s:off&&f.y>185&&r<.08*k,q:lv>0&&!off&&near(f,o,110,50)&&r<.012*k,e:lv>0&&!off&&r>1-.004*k}}
+return{d:!off&&o.y>f.y+30&&f.y<P[0][1]-5&&r<.1,l:!lazy&&dx<-30,r:!lazy&&dx>30,u:(off&&f.vy>1&&r<.2*k)||(o.y<f.y-30&&r<.04*k),a:nr&&r<(o.chBy===f.p?.3:.07)*k,h:nr&&r<.025*k,s:off&&f.y>185&&r<.08*k,q:lv>0&&!off&&near(f,o,110,50)&&r<.012*k,e:lv>0&&!off&&r>1-.004*k}}
 // ฐานหลักเป็นของแข็ง ทะลุจากด้านล่างหรือด้านข้างไม่ได้
 function solid(f,px,py,h){const[a,b,w]=P[0],bot=b+60;if(f.x<=a||f.x>=a+w||f.y<=b||f.y-h>=bot)return;
 if(py-h>=bot-.01){f.y=bot+h;f.vy=Math.max(f.vy,0)}else if(px<=a||px>=a+w){f.x=px<=a?a:a+w;f.vx=0}else{f.y=b;f.vy=0;f.j=0}}
@@ -1060,7 +1060,7 @@ for(const k of['conf','slow','armor','float','regen','aura','roll'])if(f[k]>0)f[
 if(f.regen>0&&f.regen%20==0){f.dmg=Math.max(0,f.dmg-2);ring(f.x,f.y-30,6,6,2)}
 if(f.aura%35==1){CUR=f.k;ring(f.x,f.y-30,4,14,3);CUR=null;es.forEach(o=>{if(near(f,o,55,45))hurt(o,f,3,1,Math.sign(o.x-f.x)||1)})}
 if(f.roll>0&&f.roll%12==0){f.dmg+=4;shake=4;ring(f.x,f.y-20,7,8,3)}
-for(const k of['cd','stun','inv','dash','drop','guard','rage','fast','cd1','cd2','say','bone'])if(f[k]>0)f[k]--;
+for(const k of['cd','stun','inv','dash','drop','guard','rage','fast','cd1','cd2','say','bone','ba','bh'])if(f[k]>0)f[k]--;if(!f.stun)f.chBy=null;if(f.h){if(i.a)f.ba=9;if(i.h)f.bh=9;i.a=f.ba>0;i.h=f.bh>0}
 if(mode=='train'&&nocd&&f.h)f.cd1=f.cd2=0;
 if(f.bleed>0&&--f.bleed%40==0){f.dmg+=3;lastHit=[f.p,null];fx.push({x:f.x,y:f.y-20,vx:0,vy:2,t:20,c:7})}
 if(f.wu>0){if(f.stun)f.wu=0;else{for(const k in i)i[k]=0;f.vx*=.8;if(f.wu%7==0)ring(f.x,f.y-30,7,8,3);if(!--f.wu){f.cd=20;CUR=f.k=f.c*2+f.mi;DO[f.c][f.mi](f,o);CUR=null}}}
@@ -1083,23 +1083,30 @@ if(m=='stomp'&&f.vy==0&&f.sp<42){f.sp=0;CUR=f.k;ring(f.x,f.y,5,24,7);CUR=null;es
 else if(!f.stun){const mv=(i.r?1:0)-(i.l?1:0),sp=d[2]*(f.fast?1.7:1)*(f.slow>0?.4:1)*(f.h?1:[.7,1,1.12][lv]);
 if(!f.dash){f.vx+=(mv*sp-f.vx)*.25;if(mv&&!f.atk)f.dir=mv}
 if(i.u&&f.j<d[5]){f.vy=-6.2;f.j++}
-if(i.d)f.drop=10;
+f.hd=i.d&&!i.a&&!i.h&&!f.atk?(f.hd||0)+1:0;if(f.hd>10)f.drop=10;
 const n=i.q&&!f.cd1?0:i.e&&!f.cd2?1:-1;
 if(n>=0){f['cd'+(n+1)]=n?600:300;f.say=60;f.mi=n;f.wu=Math.round(10+d[3]*9);f.cd=f.wu+20}
-else if(!f.cd){if(i.a||i.h)f.ad=i.w?1:i.d?-1:0;if((i.a||i.h)&&f.rock){f.rock=0;f.cd=30;shot(f,{k:SKSHAPE.indexOf('r'),c:4,r:16,vx:f.dir*(f.ad?2:7),vy:f.ad>0?-9:f.ad<0?5:-2,g:.12,item:1,dmg:18,kb:5,life:90})}else if(i.a||i.h){f.atk=i.h?26:12;f.heavy=!!i.h;f.cd=(i.h?44:18)*(f.fast?.6:1)|0}
-else if(i.s){f.dash=12;f.vx=f.dir*6;f.vy=-3;f.cd=50}}}
+else if(!f.cd){if(i.a||i.h)f.ad=i.w?1:i.d?-1:0;if((i.a||i.h)&&f.rock){f.rock=0;f.cd=30;shot(f,{k:SKSHAPE.indexOf('r'),c:4,r:16,vx:f.dir*(f.ad?2:7),vy:f.ad>0?-9:f.ad<0?5:-2,g:.12,item:1,dmg:18,kb:5,life:90})}else if(i.a||i.h){f.ba=f.bh=0;f.atk=i.h?26:12;f.heavy=!!i.h;f.cd=(i.h?44:18)*(f.fast?.6:1)|0}
+else if(i.s){if(!f.aird){f.inv=Math.max(f.inv,14);if(f.vy!=0)f.aird=1}f.dash=12;f.vx=f.dir*6;f.vy=-3;f.cd=50}}}
 else f.vx*=.975;
 if(f.atk){f.atk--;if(f.atk==(f.heavy?9:7)){const R=Math.max(d[1],68),reach=(f.heavy?1.15:1)*(f.bone>0?1.3:1);
 if(f.ad)ring(f.x,f.ad>0?f.y-R*.8:f.y+12,9,10,f.heavy?5:3);
 es.forEach(o=>{const ox=(o.x-f.x)*f.dir,dy=o.y-f.y;
 const in_=f.ad>0?Math.abs(ox)<R*.55&&dy<10&&dy>-R*1.15*reach:f.ad<0?Math.abs(ox)<R*.55&&dy>-10&&dy<R*.95*reach:ox>-12&&ox<R*(f.heavy?.8:.65)*(f.bone>0?1.4:1)&&Math.abs(dy)<R*.55;
 if(!in_)return;const floor=o.vy==0;CUR=-1;
-if(hurt(o,f,(f.heavy?15:6)*d[4]*(f.bone>0?1.6:1),(f.heavy?4:1.8)*d[4],f.dir)&&f.ad){const v=Math.max(3,Math.hypot(o.vx,o.vy));o.vx*=.25;
-o.vy=f.ad>0||floor?-v:v;if(f.ad<0&&dy>5&&f.vy!=0)f.vy=-4.5}
+const n=o.stun>0&&o.chBy===f.p?o.ch+1:1;
+if(hurt(o,f,(f.heavy?15:6)*d[4]*(f.bone>0?1.6:1),(f.heavy?4:1.8)*d[4],f.dir)){
+if(!f.heavy&&n<3&&o.dmg<200&&!(o.armor>0)){o.ch=n;o.chBy=f.p;o.stun=24;f.cd=Math.min(f.cd,6);o.drop=0;o.pf=f.pf=P.findIndex(([a,b,w],k)=>k&&o.x>a&&o.x<a+w&&b-o.y>-3&&b-o.y<90);
+if(f.ad<0){if(floor){o.vx=f.dir*.8;o.vy=-6}else{o.vx=f.dir*.8;o.vy=4;if(dy>5&&f.vy!=0)f.vy=-4.5}}
+else if(f.ad>0){o.vx=f.dir*.8;o.vy=-4.5;if(f.vy!=0)f.vy=-3.5}
+else{o.vx=f.dir*1.8;o.vy=floor?-2:-3;f.vx=f.dir*3}}
+else{o.chBy=null;if(f.ad){const v=Math.max(3,Math.hypot(o.vx,o.vy));o.vx*=.25;o.vy=f.ad>0||floor?-v:v;if(f.ad<0&&dy>5&&f.vy!=0)f.vy=-4.5}
+if(n>=3&&!f.heavy){o.vx*=1.5;o.vy*=1.3;o.inv=18}}}
 CUR=null})}}
 if(!f.dash||f.stun)f.vy=Math.min(f.vy+(f.float>0&&f.vy>0?.1:.3),f.sp&&f.mv=='dive'?9:7);else f.vy+=.15;
 const px=f.x,py=f.y;f.x+=f.vx;f.y+=f.vy;
-P.forEach(([a,b,w],n)=>{if(f.vy>=0&&py<=b&&f.y>=b&&f.x>a&&f.x<a+w&&!(n&&f.drop)){f.y=b;f.vy=0;f.j=0;f.gc=0}});
+if(f.pf>0&&(f.chBy!=null||f.atk)){const[a,b,w]=P[f.pf];if(f.y<=b+8)f.x=Math.max(a+6,Math.min(a+w-6,f.x))}else f.pf=-1;
+P.forEach(([a,b,w],n)=>{if(f.vy>=0&&py<=b&&f.y>=b&&f.x>a&&f.x<a+w&&!(n&&f.drop)){f.y=b;f.vy=0;f.j=0;f.gc=0;f.aird=0}});
 solid(f,px,py,d[1]*.6);
 if(f.vy>0&&!f.stun&&!f.sp&&!f.regrab&&!i.d&&!(f.gc>=3))for(let n=0;n<1;n++){const[a,b,w]=P[n];
 const s=f.x>=a-26&&f.x<=a+3?-1:f.x>=a+w-3&&f.x<=a+w+26?1:0;
@@ -1312,20 +1319,28 @@ requestAnimationFrame(loop);
 let ac,sfxG,musG,nbuf,next=0,beat=0,song='',prev=[],ended=false,lastKills=0;
 const on={mus:1,sfx:1};try{on.mus=+(localStorage.getItem('db-mus')??1);on.sfx=+(localStorage.getItem('db-sfx')??1)}catch(e){}
 function init(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;
-sfxG=ac.createGain();musG=ac.createGain();const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);sfxG.connect(comp);loadSmp();musG.connect(ac.destination);vol();
+sfxG=ac.createGain();musG=ac.createGain();const comp=ac.createDynamicsCompressor();const fxOut=ac.createGain();fxOut.gain.value=.45;comp.connect(fxOut);fxOut.connect(ac.destination);sfxG.connect(comp);loadSmp();musG.connect(ac.destination);vol();
 nbuf=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
 if(ac.state!='running')ac.resume()}
 // ===== เสียงจริง (CC0: Kenney.nl และชุด lavender-cc0-sounds) =====
 const SMP={};
 function loadSmp(){for(const k in SMP){const b=Uint8Array.from(atob(SMP[k]),c=>c.charCodeAt(0));ac.decodeAudioData(b.buffer,a=>BUF[k]=a,()=>{})}}
 function vox(f,to,dur,type,v,wob,cut,at){const o=ac.createOscillator(),l=ac.createOscillator(),d=ac.createGain(),q=ac.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(to,at+dur);l.frequency.value=wob;d.gain.value=f*.09;l.connect(d);d.connect(o.frequency);q.type='lowpass';q.frequency.value=cut;o.connect(q);l.start(at);l.stop(at+dur);env({connect:g=>q.connect(g),start:t=>o.start(t),stop:t=>o.stop(t)},sfxG,at,dur,v)}
-function play(k,v=1,r=1){if(!ac)return false;if(ac.currentTime-(last[k]??-9)<.08)return true;last[k]=ac.currentTime;const at=ac.currentTime,[a,d]=k.split('_');
-if(k.startsWith('roar')||k=='die'){const e=diet(VOICE),die=k=='die',len=die?.9:.55,x=r*(die?.8:1);
-if(e=='p'){vox(150*x,(die?60:120)*x,len,'sawtooth',v*.55,6,650,at);vox(225*x,(die?90:185)*x,len*.8,'triangle',v*.3,6,900,at+.05)}
-else if(e=='f'){for(let i=0;i<(die?3:5);i++)vox((die?900-i*150:600+i*130)*x,(die?300:1400)*x,.11,'sine',v*.5,30,4000,at+i*.09)}
-else{vox(105*x,55*x,len,'sawtooth',v*.6,28,900,at);noise(len*.7,v*.45,500,at)}return true}
-if(a=='jump'){if(d=='p')vox(130*r,260*r,.14,'triangle',v*.5,4,1500,at);else if(d=='f'){vox(400*r,1100*r,.12,'sine',v*.45,18,4000,at);noise(.08,v*.2,5000,at)}else{vox(260*r,520*r,.11,'triangle',v*.4,40,1800,at);noise(.05,v*.25,900,at)}return true}
-if(a=='atk'){if(d=='p'){vox(95*r,48*r,.16,'sine',v,3,500,at);noise(.06,v*.35,700,at)}else if(d=='f'){noise(.14,v*.4,6500,at);vox(900*r,250*r,.1,'sine',v*.3,45,5000,at)}else{noise(.04,v*.7,5500,at);noise(.04,v*.6,3000,at+.07);vox(190*r,90*r,.12,'square',v*.2,55,1200,at)}return true}
+// ===== เสียงร้องเฉพาะชนิด: [คลื่น,เริ่ม,สูงสุด,จบ(Hz),ยาว,พยางค์,เว้น,ความถี่สั่น,แรงสั่น,ก้อง1,ก้อง2,เสียงซ่า] =====
+const VOC={'สิงโต':['sawtooth',90,130,65,1.3,1,0,28,.6,400,900,.5],'ช้าง':['sawtooth',320,620,260,1.3,1,0,30,.35,900,1900,.3],'แรดขาว':['sine',130,260,90,.5,2,.12,16,.5,400,900,.8],'ยีราฟ':['triangle',92,96,88,1.2,1,0,6,.3,250,500,.1],'ม้าลาย':['square',500,950,280,.16,4,.05,18,.4,900,1900,.25],'ชีตาห์':['triangle',900,1700,700,.14,3,.12,8,.2,1500,2800,.05],'ไฮยีนา':['square',450,850,520,.11,7,.05,12,.2,1100,2300,.15],'ฮิปโป':['sawtooth',140,190,90,.28,5,.1,22,.6,350,800,.4],'ควายป่า':['sawtooth',120,145,90,.9,1,0,20,.45,350,800,.4],'นกกระจอกเทศ':['sine',75,85,65,.5,3,.18,8,.3,180,350,.15],'เสือโคร่ง':['sawtooth',100,145,62,1.2,1,0,34,.65,450,1050,.6],'ช้างป่า':['sawtooth',270,540,210,1.5,1,0,25,.4,800,1700,.35],'อุรังอุตัง':['sawtooth',130,220,80,1,2,.15,24,.5,450,950,.35],'งูจงอาง':['sine',100,90,80,1.2,1,0,25,.7,300,1800,2.5],'สมเสร็จ':['sine',2200,2600,1900,.5,1,0,14,.2,2200,3400,.1],'กระทิง':['sawtooth',105,155,85,1.1,1,0,9,.25,420,900,.25],'หมีหมา':['sawtooth',190,240,140,.4,2,.1,32,.7,600,1300,.6],'ชะนี':['sine',600,1500,900,.55,4,.08,6,.1,900,1600,.03],'นกเงือก':['square',260,330,210,.18,3,.14,40,.5,700,1400,.4],'เสือดาว':['sawtooth',130,160,100,.25,5,.08,45,.7,500,1200,.8],'จากัวร์':['sawtooth',110,150,75,.3,4,.1,38,.7,420,950,.7],'อนาคอนดา':['sine',90,80,70,1.5,1,0,8,.4,250,1400,2.5],'สลอธ':['triangle',900,1100,700,.5,1,0,7,.15,1100,2000,.1],'นกทูแคน':['square',650,750,500,.09,6,.1,60,.8,1200,2400,.3],'คาปิบารา':['triangle',700,1000,750,.07,6,.08,20,.3,1100,2200,.2],'ไคแมน':['sawtooth',70,80,55,.9,2,.2,24,.8,220,550,.5],'กบลูกดอก':['sine',3200,3600,3000,.08,8,.04,50,.5,3200,4600,.05],'ตัวกินมด':['sine',250,300,180,.35,2,.15,30,.6,600,1300,1.2],'นกมาคอว์':['sawtooth',900,1300,700,.35,2,.12,70,.8,1600,3000,.6],'ปลาปิรันยา':['square',180,200,150,.04,6,.06,30,.4,700,1600,.5],'หมีขั้วโลก':['sawtooth',120,180,80,.9,1,0,22,.6,500,1000,.8],'วอลรัส':['sawtooth',180,260,120,.25,4,.12,14,.7,500,1100,.3],'เพนกวินจักรพรรดิ':['square',420,620,380,.14,7,.06,32,.7,1200,2400,.2],'หมาป่าขาว':['triangle',320,720,420,2,1,0,5,.12,650,1300,.06],'จิ้งจอกหิมะ':['sawtooth',700,1200,600,.14,3,.15,30,.4,1300,2600,.35],'วัวมัสก์':['sawtooth',85,110,70,1,1,0,26,.7,280,650,.4],'กวางเรนเดียร์':['square',110,130,95,.2,4,.12,35,.7,450,900,.35],'นกฮูกหิมะ':['sine',380,400,300,.35,2,.3,6,.1,400,800,.05],'แมวน้ำเสือดาว':['sine',320,340,270,.9,2,.3,12,.9,400,700,.15],'นาร์วาล':['sine',1400,3200,900,.7,2,.1,45,.6,2000,3500,.05],'ฉลามขาว':['sawtooth',55,70,40,.8,1,0,7,.5,160,400,1.5],'วาฬเพชฌฆาต':['triangle',1200,2800,800,.7,2,.12,18,.3,1800,3200,.08],'วาฬสีน้ำเงิน':['sine',55,75,45,2.2,1,0,4,.3,150,300,.1],'โลมา':['sine',3500,7000,4500,.18,4,.05,35,.5,4500,6500,.05],'หมึกยักษ์':['sine',200,500,90,.3,3,.08,14,.8,400,900,1.3],'กระเบนราหู':['sine',90,160,70,.8,1,0,5,.6,250,600,1.4],'เต่าทะเล':['sawtooth',110,120,80,.5,1,0,12,.4,300,900,1.2],'ฉลามหัวค้อน':['sawtooth',75,100,50,.5,2,.1,11,.6,220,600,1.5],'ปลากระโทงแทง':['sine',150,420,100,.35,1,0,9,.3,600,1800,1.6],'กั้งตั๊กแตน':['square',900,300,120,.03,3,.09,80,.2,2000,4000,1.2],'อูฐ':['sawtooth',170,250,110,1,1,0,16,.8,500,1100,.45],'เฟนเนก':['square',1100,1600,900,.1,4,.07,25,.3,1800,3200,.15],'งูหางกระดิ่ง':['sine',120,120,120,1.4,1,0,55,1,3200,5500,3],'แมงป่อง':['square',1800,1800,1500,.025,9,.03,70,.5,2500,4500,1.5],'กิลามอนสเตอร์':['sine',130,110,90,.7,1,0,15,.5,600,1700,2],'ออริกซ์':['triangle',190,230,160,.3,2,.15,18,.4,650,1300,.25],'เมียร์แคต':['square',1000,1500,1200,.07,5,.05,20,.2,1700,3000,.1],'แร้ง':['sine',200,260,150,.7,1,0,40,.8,900,2200,2],'โคโยตี':['triangle',500,1300,600,.4,4,.04,14,.25,1000,2000,.1],'กิ้งก่าหนาม':['sine',150,140,110,.25,3,.07,35,.7,800,2200,2],'แพนด้า':['triangle',300,420,260,.12,6,.09,30,.5,700,1400,.25],'แพนด้าแดง':['triangle',1500,2100,1300,.07,6,.05,22,.4,1900,3200,.1],'เสือดาวหิมะ':['sawtooth',220,420,180,.6,2,.15,30,.45,800,1600,.5],'จามรี':['square',90,100,75,.25,3,.12,24,.7,300,700,.4],'ไอเบกซ์':['triangle',800,1000,700,.2,2,.1,30,.3,1200,2400,.4],'อินทรีทอง':['triangle',2400,2900,1800,.2,4,.08,22,.3,2500,4000,.15],'แร้งคอนดอร์':['sine',130,160,100,.2,3,.1,45,.8,600,1400,1.8],'ลิงหิมะ':['triangle',500,900,350,.3,3,.1,9,.2,900,1900,.15],'ลามะ':['triangle',350,800,700,.08,7,.05,28,.5,800,1700,.2],'เสือพูมา':['sawtooth',600,950,400,1,1,0,26,.5,1100,2300,.55],'จิงโจ้':['sine',200,230,150,.09,4,.1,40,.6,500,1100,1.4],'โคอาลา':['sawtooth',65,100,55,.45,4,.08,19,.9,300,800,.7],'ตุ่นปากเป็ด':['triangle',140,170,110,.2,4,.08,25,.8,450,1000,.3],'เดวิล':['sawtooth',650,1100,500,.7,2,.08,55,.8,1400,2800,.8],'จระเข้น้ำเค็ม':['sawtooth',48,62,38,1.5,1,0,22,.9,180,400,.6],'อีมู':['sine',70,90,60,.12,5,.15,14,.3,200,420,.2],'คาสโซวารี':['triangle',45,52,36,.8,2,.2,13,.8,130,280,.1],'มังกรกิ้งก่า':['sine',110,130,75,1.1,1,0,13,.5,450,1500,2.2],'กีวี':['triangle',1600,2600,2100,.4,5,.1,8,.1,2200,3600,.08],'ลีเมอร์':['square',600,1100,800,.22,5,.07,24,.4,1200,2400,.2],'หมีกริซลี':['sawtooth',95,150,70,1.1,1,0,25,.75,420,850,.65],'หมาป่าเทา':['triangle',250,560,300,2.4,1,0,5,.12,500,1000,.08],'กระทิงไบซัน':['sawtooth',72,90,55,1,1,0,30,.8,260,600,.5],'กวางมูส':['triangle',130,210,100,1.4,1,0,7,.25,400,750,.15],'จิ้งจอกแดง':['sawtooth',650,1400,800,.3,2,.25,20,.3,1300,2500,.4],'หมูป่า':['sawtooth',130,170,80,.16,5,.06,42,.85,500,1100,.8],'บีเวอร์':['triangle',400,500,320,.2,3,.1,12,.3,700,1400,.3],'สกังก์':['sine',600,900,500,.09,4,.07,45,.7,1500,2800,1.4],'เม่น':['square',280,380,230,.14,5,.08,38,.7,900,1900,.7],'แรคคูน':['square',700,950,550,.12,7,.03,40,.6,1400,2600,.4],'ควาย':['sawtooth',110,160,95,1.3,1,0,14,.3,320,700,.3],'ไก่ชน':['square',550,950,500,.22,4,.04,40,.35,1400,2700,.3],'สุนัขหลังอาน':['sawtooth',320,520,220,.16,3,.14,45,.4,800,1700,.5],'แมว':['triangle',520,850,450,.7,1,0,6,.1,900,2100,.08],'ม้า':['sawtooth',900,1400,300,1.2,1,0,13,.85,1100,2400,.3],'หมูบ้าน':['square',180,260,130,.17,4,.09,55,.8,650,1500,.7],'แพะ':['square',380,430,330,.8,1,0,9,.85,800,1800,.2],'ห่าน':['square',420,520,370,.2,4,.09,50,.5,1100,2200,.25],'ปลาบึก':['sine',80,130,60,.25,3,.12,8,.4,220,500,.8],'ตัวเงินตัวทอง':['sine',130,150,90,.8,1,0,17,.6,550,1600,2.2]};
+function cry(c,mode,v){const[type,f0,pk,end,dur,syl,gap,am,depth,F1,F2,air]=VOC[D[c][0]]||VOC['สิงโต'];
+const die=mode=='die',short=mode=='jump'||mode=='atk',n=1,one=syl>1?Math.min(.45,Math.max(.18,dur*1.5)):dur,len=die?Math.min(2.2,Math.max(.6,one*1.6)):short?Math.min(one,mode=='atk'?.25:.16):one;
+for(let i=0;i<n;i++){const at=ac.currentTime+i*(len+gap),j=(.96+Math.random()*.08)*(mode=='jump'?1.15:1),stop=at+len+.02;
+const mix=ac.createGain(),trem=ac.createGain(),out=ac.createGain(),lfo=ac.createOscillator(),amt=ac.createGain();
+const o=ac.createOscillator(),og=ac.createGain();o.type=type;og.gain.value=air>=2?.08:1;o.frequency.setValueAtTime(f0*j,at);
+o.frequency.exponentialRampToValueAtTime(pk*j,at+len*(die?.15:.4));o.frequency.exponentialRampToValueAtTime(end*j*(die?.6:1),at+len);o.connect(og);og.connect(mix);
+const sn=ac.createBufferSource(),sg=ac.createGain();sn.buffer=nbuf;sn.loop=true;sg.gain.value=air;sn.connect(sg);sg.connect(mix);
+[[F1,4,1.6,'bandpass'],[F2,6,1,'bandpass'],[F2*1.4,.7,.35,'lowpass']].forEach(([fq,q,g,t])=>{const b=ac.createBiquadFilter(),k=ac.createGain();b.type=t;b.frequency.value=fq;b.Q.value=q;k.gain.value=g;mix.connect(b);b.connect(k);k.connect(trem)});
+trem.gain.value=1-depth/2;lfo.frequency.value=am;amt.gain.value=depth/2;lfo.connect(amt);amt.connect(trem.gain);
+const a=Math.min(.02,len*.15);out.gain.setValueAtTime(.001,at);out.gain.linearRampToValueAtTime(v*.55,at+a);out.gain.linearRampToValueAtTime(v*.45,at+len*.65);out.gain.exponentialRampToValueAtTime(.001,at+len);
+trem.connect(out);out.connect(sfxG);for(const x of[o,sn,lfo]){x.start(at);x.stop(stop)}}}
+function play(k,v=1,r=1){if(!ac)return false;const voiced=/^(roar|die|jump|atk)/.test(k),id=voiced?k+VOICE:k;if(ac.currentTime-(last[id]??-9)<.08)return true;last[id]=ac.currentTime;const at=ac.currentTime;
+if(voiced){const m=k.startsWith('roar')?'call':k.split('_')[0];cry(VOICE,m,m=='jump'?v*.7:v);if(m=='atk')noise(.06,v*.3,2500,at);return true}
 if(k=='bite'){noise(.05,v*.8,4200,at);vox(320*r,70*r,.09,'square',v*.35,60,2000,at+.03)}else if(k=='claw'){for(let i=0;i<3;i++)noise(.035,v*.5,7000,at+i*.035)}else if(k=='tail'||k=='crack'){vox(700*r,90*r,.13,'triangle',v*.6,12,2500,at)}else return false;return true}
 const pitch=f=>Math.max(.75,Math.min(1.3,1.25-(D[f.c][1]-60)/150));
 function hitSfx(f,i,dm){const h=lastHit[0]===f.p?lastHit[1]:null,k={J:'bite',C:'claw',B:'tail'}[h],r=pitch(f),big=dm>=10,e=lastHit[0]===f.p?lastHit[2]:null;
@@ -1379,7 +1394,7 @@ if(kills>lastKills)SFX.ko();lastKills=kills;
 if(end&&!ended)SFX.win();ended=!!end}
 setInterval(()=>{if(!ac||ac.state!='running'||document.hidden)return;watch();if(on.mus)music()},25);
 ['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,init,true));
-addEventListener('click',e=>{init();if(ac&&e.target.closest('button'))SFX.click()},true);
+addEventListener('click',e=>{init();const b=e.target.closest('button');if(!ac||!b)return;const c=b.parentNode.id=='chars'?[...b.parentNode.children].indexOf(b):-1;if(c<0)SFX.click();else cry(c,'call',.9)},true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const back=document.getElementById('back');
 [['mus','เพลง'],['sfx','เสียง']].forEach(([k,label])=>{const b=document.createElement('button');b.className='snd';const show=()=>b.textContent=label+': '+(on[k]?'เปิด':'ปิด');
