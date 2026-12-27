@@ -1371,30 +1371,54 @@ hit={};fx=fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,--p.t>0));if(shake)shake--}
 const WG=new THREE.BoxGeometry(1,1,1),WM={},wmat=c=>WM[c]||(WM[c]=new THREE.MeshBasicMaterial({color:c}));
 let bits=[],bitT=0;
 const wlv=d=>d>=150?3:d>=100?2:d>=50?1:0;
-function addWounds(m){const r=m.root,ray=new THREE.Raycaster(),list=[];r.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(r),used=[];
-for(const side of[1,-1])for(const[lv,n]of[[1,4],[2,4],[3,4]]){let got=0;for(let i=0;i<80&&got<n;i++){
-const x=box.min.x+Math.random()*(box.max.x-box.min.x),y=box.min.y+Math.random()*(box.max.y-box.min.y);
-ray.set(new THREE.Vector3(x,y,side*50),new THREE.Vector3(0,0,-side));const h=ray.intersectObject(r,true)[0];
-if(!h||used.some(p=>p.distanceTo(h.point)<.65))continue;used.push(h.point);got++;
-const g=new THREE.Group(),par=h.object.parent;g.position.copy(par.worldToLocal(h.point.clone()));g.position.z+=side*.04;g.rotation.z=Math.random()*1.6-.8;
-const bar=(c,w,ht,px,py,rz,z)=>{const o=new THREE.Mesh(WG,wmat(c));o.scale.set(w,ht,.05);o.position.set(px,py,side*z);o.rotation.z=rz;g.add(o)};
-if(lv==1)for(const k of[-.17,.17]){bar(0xffd9b0,.8,.17,k*.3,k,0,0);bar(0x6e0c0c,.72,.09,k*.3,k,0,.03)}
-else if(lv==2){bar(0x3a1438,.55,.45,0,0,.3,0);bar(0x7a1020,.3,.24,.06,.02,-.2,.03);bar(0x1a0608,.6,.07,0,0,.9,.05)}
-else for(const[px,py,rz]of[[-.3,.08,-.6],[0,0,.6],[.3,.08,-.6]]){bar(0x1a0804,.46,.2,px,py,rz,.01);bar(0xff8a1a,.4,.08,px,py,rz,.04)}
-g.visible=false;par.add(g);list.push({g,lv})}}
-m.wounds=list;m.col=0x8a6a4a;let big=0;r.traverse(o=>{const g=o.geometry&&o.geometry.parameters;if(g&&o.material&&o.material.color){const v=(g.width||0)*(g.height||0)*(g.depth||0);if(v>big){big=v;m.col=o.material.color.getHex()}}})}
+// เนื้อค่อยๆ หลุดจนเหลือโครงกระดูกตามเปอร์เซ็นต์ (เริ่มราว 30% เป็นกระดูกทั้งตัวที่ 190%)
+const BONE=0xeee6cc,SOCKET=0x120a08,KEEP=[0xfff2d0,0xffffff,0xf2e6c4,0xfff3d0,0xffffff,0xf4ead0];
+const lm=c=>mats[c]||(mats[c]=V(c));
+const rot=c=>lm(new THREE.Color(c).lerp(new THREE.Color(0x6e1410),.6).getHex());
+function bones(o,torso){const g=new THREE.Group(),S=o.scale;g.position.copy(o.position);g.rotation.copy(o.rotation);
+const b=(w,h,d,x,y,z)=>{const q=B(g,BONE,w,h,d,x,y,z);q.castShadow=q.receiveShadow=true};
+if(torso){const t=Math.min(.3,S.y*.14);b(S.x*1.05,t,t,0,S.y*.38,0);
+for(let i=0;i<8;i++)b(t*.8,t*1.5,t*.8,-S.x*.45+i*S.x*.13,S.y*.38+t,0);
+for(let i=0;i<5;i++){const x=-S.x*.2+i*S.x*.16,k=1-Math.abs(i-2)*.1;for(const z of[1,-1]){b(t*.7,t*.6,S.z*.45,x,S.y*.36,z*S.z*.23);b(t*.7,S.y*.72*k,t*.7,x,S.y*.36-S.y*.36*k,z*S.z*.45)}}
+b(S.x*.16,S.y*.55,S.z*.7,-S.x*.42,S.y*.1,0);b(S.x*.5,t*.8,t*.8,S.x*.12,-S.y*.34,0)}
+else{const v=[S.x,S.y,S.z],ax=v.indexOf(Math.max(...v)),len=v[ax],t=Math.max(.14,Math.min(.34,Math.min(...v)*.45));
+const at=(l,w,pos)=>{const d=[w,w,w],c=[0,0,0];d[ax]=l;c[ax]=pos;b(d[0],d[1],d[2],c[0],c[1],c[2])};
+at(len,t,0);at(t*1.1,t*1.8,len*.42);at(t*1.1,t*1.8,-len*.42)}
+o.parent.add(g);g.visible=false;return g}
+function addWounds(m){const list=[],head=m.head,inside=(o,g)=>{for(;o;o=o.parent)if(o===g)return true;return false};
+const all=[];m.root.traverse(o=>{if(o.isMesh&&o.geometry===G&&o.material.color)all.push(o)});
+const vol=o=>o.scale.x*o.scale.y*o.scale.z,thin=o=>Math.min(o.scale.x,o.scale.y,o.scale.z),limb=o=>inside(o,head)||inside(o,m.neck)||inside(o,m.tail)||m.legs.some(l=>inside(o,l))||m.wings.some(w=>inside(o,w));
+const trunk=all.filter(o=>!limb(o)).sort((a,b)=>vol(b)-vol(a)),cages=[];
+const within=(o,t,k)=>o.parent===t.parent&&Math.abs(o.position.x-t.position.x)<t.scale.x*k&&Math.abs(o.position.y-t.position.y)<t.scale.y*.75&&Math.abs(o.position.z-t.position.z)<t.scale.z*.5;
+trunk.forEach(o=>{if(vol(o)>vol(trunk[0])*.15&&thin(o)>.5&&!cages.some(t=>within(o,t,.45)))cages.push(o)});
+const skull=all.find(o=>o.parent===head);
+m.col=cages[0]?cages[0].material.color.getHex():skull?skull.material.color.getHex():0x8a6a4a;
+all.forEach((o,i)=>{const c=o.material.color.getHex(),eye=m.eyes.includes(o),r=(i*37+11)%100/100,part={o,c,base:o.material,thr:0,type:'',alt:null,state:0};
+if(eye){if(c==0x111111)return;part.type='eye';part.thr=130}
+else if(KEEP.includes(c)&&thin(o)<=.5)return;
+else if(inside(o,head)){const extra=skull&&o!==skull&&(vol(o)>vol(skull)*1.05&&o.position.x<skull.position.x||thin(o)<=.3&&Math.max(o.scale.y,o.scale.z)>1);
+part.type=extra||c==0xd87880?'gone':'skull';part.thr=(extra?70:130)+r*55}
+else if(cages.includes(o)){part.type='bone';part.alt=bones(o,true);part.thr=105+r*25}
+else if(!limb(o)&&cages.some(t=>within(o,t,.6))){part.type='gone';part.thr=55+r*40}
+else{part.type=thin(o)<.2?'gone':'bone';if(part.type=='bone')part.alt=bones(o,false);part.thr=55+r*135}
+list.push(part)});
+m.parts=list}
+function decay(m,dmg){const fallen=[];for(const p of m.parts){const st=dmg>=p.thr?2:dmg>=p.thr-25?1:0;if(st==p.state)continue;
+if(st==2&&p.type!='eye')fallen.push(p.c);p.state=st;const o=p.o;
+o.visible=!(st==2&&(p.type=='bone'||p.type=='gone'));if(p.alt)p.alt.visible=st==2;
+o.material=p.type=='eye'?(st==2?lm(SOCKET):p.base):st==2&&p.type=='skull'?lm(BONE):st==1?rot(p.c):p.base}
+return fallen}
 function shed(x,y,c,n,power){for(let i=0;i<n&&bits.length<160;i++){const o=new THREE.Mesh(WG,wmat(Math.random()<.25?0x8a1414:c)),s=.22+Math.random()*.42*power;o.scale.set(s,s,s);o.position.set(x+Math.random()*3-1.5,y+Math.random()*2-1,Math.random()*2-1);stg.add(o);
 bits.push({o,vx:(Math.random()-.5)*.7*power,vy:(.15+Math.random()*.45)*power,vz:(Math.random()-.3)*.3,life:45+Math.random()*30})}}
-function shatter(m){const r=m.root,a=m.last;r.updateMatrixWorld(true);const parts=[];r.traverse(o=>{if(o.isMesh&&o.geometry!==WG)parts.push(o)});
+function shatter(m){const r=m.root,a=m.last;r.updateMatrixWorld(true);const parts=[];r.traverse(o=>{if(o.isMesh&&o.geometry!==WG){for(let q=o;q&&q!==r;q=q.parent)if(!q.visible)return;parts.push(o)}});
 const hh=Math.tan(.33)*Math.abs(cam.position.z)*.82,hw=hh*16/9,cl=(v,c,h)=>Math.max(c-h,Math.min(c+h,v)),at=new THREE.Vector3(cl(W(a.x),look.x,hw),cl(H(a.y)+3,look.y,hh),0),dx=(look.x-at.x)/hw,dy=(look.y-at.y)/hh;
 parts.slice(0,90).forEach(o=>{const n=new THREE.Mesh(o.geometry,o.material);o.matrixWorld.decompose(n.position,n.quaternion,n.scale);n.position.sub(r.position).add(at);stg.add(n);
 bits.push({o:n,vx:dx*.45+(Math.random()-.5)*.8,vy:dy*.35+.15+(Math.random()-.4)*.7,vz:(Math.random()-.3)*.35,life:80+Math.random()*40})});
 shed(at.x,at.y,m.col,24,1.8);shake=12}
-function wounds(f){const m=fighters[f.p];if(!m)return;if(!m.wounds){const r=m.root,p=r.position.clone(),q=r.rotation.clone(),s=r.scale.clone();r.position.set(0,0,0);r.rotation.set(0,0,0);r.scale.set(1,1,1);const fp=m.food&&m.food.parent;if(fp)fp.remove(m.food);addWounds(m);if(fp)fp.add(m.food);r.position.copy(p);r.rotation.copy(q);r.scale.copy(s);m.last={d:f.dmg,l:f.lives,x:f.x,y:f.y,t}}
+function wounds(f){const m=fighters[f.p];if(!m)return;if(!m.parts){const r=m.root,p=r.position.clone(),q=r.rotation.clone(),s=r.scale.clone();r.position.set(0,0,0);r.rotation.set(0,0,0);r.scale.set(1,1,1);const fp=m.food&&m.food.parent;if(fp)fp.remove(m.food);addWounds(m);if(fp)fp.add(m.food);r.position.copy(p);r.rotation.copy(q);r.scale.copy(s);m.last={d:f.dmg,l:f.lives,x:f.x,y:f.y,t}}
 const lv=wlv(f.dmg),a=m.last,col=m.col,x=W(f.x),y=H(f.y)+3;
-m.wounds.forEach(w=>w.g.visible=w.lv<=lv);
-if(f.lives<a.l)shatter(m);
-else if(!f.out){const hit=f.dmg-a.d;if(hit>=1){shed(x,y,col,Math.min(14,Math.ceil(hit*.25*(1+f.dmg/60))),.8+lv*.25);if(lv>wlv(a.d))shed(x,y,col,14,1.4)}
+if(f.lives<a.l){shatter(m);decay(m,f.dmg)}
+else if(!f.out){decay(m,f.dmg).slice(0,8).forEach(c=>shed(x,y,c,4,1.3));const hit=f.dmg-a.d;if(hit>=1){shed(x,y,col,Math.min(14,Math.ceil(hit*.25*(1+f.dmg/60))),.8+lv*.25);if(lv>wlv(a.d))shed(x,y,col,14,1.4)}
 if(lv>1&&t!=a.t&&t%(lv>2?10:28)==0)shed(x,y,col,1,.5)}
 m.last={d:f.dmg,l:f.lives,x:f.x,y:f.y,t}}
 function debris(){const k=Math.max(0,Math.min(3,t-bitT));bitT=t;
