@@ -1275,7 +1275,7 @@ const lit={},mat=(c,o)=>lit[c+o]||(lit[c+o]=typeof c=='string'&&c in COL?new THR
 function ang(p){if(p.a!=null)return p.a;if(!p.stay&&(p.vx||p.vy))return Math.atan2(-p.vy,p.vx);const h=SKSHAPE[p.k];return h=='s'||h=='f'?1.57:F[p.own]&&F[p.own].dir<0?3.14:0}
 function put(m,h,c,a){m.geometry=GEO[h]||GEO.x;m.material=mat(c,h=='o');m.rotation.set(0,0,0);if(h=='r'||h=='i')m.rotation.set(t*.1,t*.15,0);else if(h=='q')m.rotation.z=t*.3;else if(!'bdgeoh'.includes(h))m.rotation.z=a}
 let anim=[];
-function mkm(f){const old=fighters[f.p];if(old)stg.remove(old.root,old.mark);const m=model(f.c);stg.add(m.root);m.mark=new THREE.Mesh(new THREE.TorusGeometry(1,.11,8,40),new THREE.MeshBasicMaterial({color:f.team?0x3eb8ff:0xffd23e}));m.mark.rotation.x=Math.PI/2;stg.add(m.mark);fighters[f.p]=m}
+function mkm(f){const old=fighters[f.p];if(old){if(old.last)shatter(old);stg.remove(old.root,old.mark)}const m=model(f.c);stg.add(m.root);m.mark=new THREE.Mesh(new THREE.TorusGeometry(1,.11,8,40),new THREE.MeshBasicMaterial({color:f.team?0x3eb8ff:0xffd23e}));m.mark.rotation.x=Math.PI/2;stg.add(m.mark);fighters[f.p]=m}
 // อาหารที่คาบ: ตามประเภทของคู่ต่อสู้
 let loose=[];
 function food(k){const g=new THREE.Group(),b=(c,w,h,d,x,y,rz=0)=>{const o=B(g,c,w,h,d,x,y,0,rz);o.material=o.material.clone();o.material.transparent=true};
@@ -1318,7 +1318,40 @@ else{if(intro){}else if(!end){F.forEach(f=>{if(!end)step(f)});if(!end)shots();if
 if(net&&t%2==0)send({s:F.map(f=>[f.x,f.y,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy?1:0,f.stun,f.inv,f.sp||0,f.mv||0,f.guard||0,f.rage||0,f.fast||0,f.cd1||0,f.cd2||0,f.say||0,f.mi||0,f.out||0,f.hang||0,f.wu||0,f.rock||0,f.bone||0,f.shield||0,f.sd||0,f.sk||0,f.sh||0,f.ad||0,f.conf||0,f.ci||0].map(v=>typeof v=='string'?v:Math.round(v*10)/10)),p:pj.filter(p=>!p.wait&&p.r>0).slice(0,30).map(p=>[p.x|0,p.y|0,p.r,p.c,p.k,+ang(p).toFixed(2)]),it:item?[item.x|0,item.y|0,item.k]:0,im:itemMsg,bb:babies,mt:meteors,e:end?end.p:-1,h:hits,lh:lastHit,v:F.v||0})}
 if(net&&!host&&t%2==0)sock.emit('input',{k:[keys.KeyA?1:0,keys.KeyD?1:0,keys.KeyS?1:0,cnt.KeyW,cnt.KeyF,cnt.KeyG,cnt.KeyH,cnt.KeyR,cnt.KeyT,keys.KeyW?1:0]});
 hit={};fx=fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,--p.t>0));if(shake)shake--}
-function render(){padHud();P.forEach((p,n)=>pg[n].position.x=(p[0]-arena()[n][0])/10);F.forEach(draw);F.forEach(hold);fade();drawItem();
+// ===== บาดแผลและเศษตัวกระเด็นตามเปอร์เซ็นต์ =====
+const WG=new THREE.BoxGeometry(1,1,1),WM={},wmat=c=>WM[c]||(WM[c]=new THREE.MeshBasicMaterial({color:c}));
+let bits=[],bitT=0;
+const wlv=d=>d>=150?3:d>=100?2:d>=50?1:0;
+function addWounds(m){const r=m.root,ray=new THREE.Raycaster(),list=[];r.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(r),used=[];
+for(const side of[1,-1])for(const[lv,n]of[[1,4],[2,4],[3,4]]){let got=0;for(let i=0;i<80&&got<n;i++){
+const x=box.min.x+Math.random()*(box.max.x-box.min.x),y=box.min.y+Math.random()*(box.max.y-box.min.y);
+ray.set(new THREE.Vector3(x,y,side*50),new THREE.Vector3(0,0,-side));const h=ray.intersectObject(r,true)[0];
+if(!h||used.some(p=>p.distanceTo(h.point)<.65))continue;used.push(h.point);got++;
+const g=new THREE.Group(),par=h.object.parent;g.position.copy(par.worldToLocal(h.point.clone()));g.position.z+=side*.04;g.rotation.z=Math.random()*1.6-.8;
+const bar=(c,w,ht,px,py,rz,z)=>{const o=new THREE.Mesh(WG,wmat(c));o.scale.set(w,ht,.05);o.position.set(px,py,side*z);o.rotation.z=rz;g.add(o)};
+if(lv==1)for(const k of[-.17,.17]){bar(0xffd9b0,.8,.17,k*.3,k,0,0);bar(0x6e0c0c,.72,.09,k*.3,k,0,.03)}
+else if(lv==2){bar(0x3a1438,.55,.45,0,0,.3,0);bar(0x7a1020,.3,.24,.06,.02,-.2,.03);bar(0x1a0608,.6,.07,0,0,.9,.05)}
+else for(const[px,py,rz]of[[-.3,.08,-.6],[0,0,.6],[.3,.08,-.6]]){bar(0x1a0804,.46,.2,px,py,rz,.01);bar(0xff8a1a,.4,.08,px,py,rz,.04)}
+g.visible=false;par.add(g);list.push({g,lv})}}
+m.wounds=list;m.col=0x8a6a4a;let big=0;r.traverse(o=>{const g=o.geometry&&o.geometry.parameters;if(g&&o.material&&o.material.color){const v=(g.width||0)*(g.height||0)*(g.depth||0);if(v>big){big=v;m.col=o.material.color.getHex()}}})}
+function shed(x,y,c,n,power){for(let i=0;i<n&&bits.length<160;i++){const o=new THREE.Mesh(WG,wmat(Math.random()<.25?0x8a1414:c)),s=.22+Math.random()*.42*power;o.scale.set(s,s,s);o.position.set(x+Math.random()*3-1.5,y+Math.random()*2-1,Math.random()*2-1);stg.add(o);
+bits.push({o,vx:(Math.random()-.5)*.7*power,vy:(.15+Math.random()*.45)*power,vz:(Math.random()-.3)*.3,life:45+Math.random()*30})}}
+function shatter(m){const r=m.root,a=m.last;r.updateMatrixWorld(true);const parts=[];r.traverse(o=>{if(o.isMesh&&o.geometry!==WG)parts.push(o)});
+const hh=Math.tan(.33)*Math.abs(cam.position.z)*.82,hw=hh*16/9,cl=(v,c,h)=>Math.max(c-h,Math.min(c+h,v)),at=new THREE.Vector3(cl(W(a.x),look.x,hw),cl(H(a.y)+3,look.y,hh),0),dx=(look.x-at.x)/hw,dy=(look.y-at.y)/hh;
+parts.slice(0,90).forEach(o=>{const n=new THREE.Mesh(o.geometry,o.material);o.matrixWorld.decompose(n.position,n.quaternion,n.scale);n.position.sub(r.position).add(at);stg.add(n);
+bits.push({o:n,vx:dx*.45+(Math.random()-.5)*.8,vy:dy*.35+.15+(Math.random()-.4)*.7,vz:(Math.random()-.3)*.35,life:80+Math.random()*40})});
+shed(at.x,at.y,m.col,24,1.8);shake=12}
+function wounds(f){const m=fighters[f.p];if(!m)return;if(!m.wounds){const r=m.root,p=r.position.clone(),q=r.rotation.clone(),s=r.scale.clone();r.position.set(0,0,0);r.rotation.set(0,0,0);r.scale.set(1,1,1);const fp=m.food&&m.food.parent;if(fp)fp.remove(m.food);addWounds(m);if(fp)fp.add(m.food);r.position.copy(p);r.rotation.copy(q);r.scale.copy(s);m.last={d:f.dmg,l:f.lives,x:f.x,y:f.y,t}}
+const lv=wlv(f.dmg),a=m.last,col=m.col,x=W(f.x),y=H(f.y)+3;
+m.wounds.forEach(w=>w.g.visible=w.lv<=lv);
+if(f.lives<a.l)shatter(m);
+else if(!f.out){const hit=f.dmg-a.d;if(hit>=1){shed(x,y,col,Math.min(14,Math.ceil(hit*.25*(1+f.dmg/60))),.8+lv*.25);if(lv>wlv(a.d))shed(x,y,col,14,1.4)}
+if(lv>1&&t!=a.t&&t%(lv>2?10:28)==0)shed(x,y,col,1,.5)}
+m.last={d:f.dmg,l:f.lives,x:f.x,y:f.y,t}}
+function debris(){const k=Math.max(0,Math.min(3,t-bitT));bitT=t;
+bits=bits.filter(b=>{for(let i=0;i<k;i++){b.vy-=.025;b.o.position.x+=b.vx;b.o.position.y+=b.vy;b.o.position.z+=b.vz;b.o.rotation.x+=.2;b.o.rotation.z+=.15;b.life--}
+if(b.life>0&&b.o.parent===stg)return true;if(b.o.parent)b.o.parent.remove(b.o);return false})}
+function render(){padHud();P.forEach((p,n)=>pg[n].position.x=(p[0]-arena()[n][0])/10);F.forEach(draw);F.forEach(hold);F.forEach(wounds);debris();fade();drawItem();
 F.forEach((f,i)=>{const r=fighters[i].root;bub[i].position.set(W(f.x)+f.dir*2.5,f.guard>0?H(f.y)+3:-99,0);
 if(f.sp>0){if(f.mv=='roll'){r.rotation.z=-t*.5*f.dir;r.position.y+=2}else if(f.mv=='dive')r.rotation.z=-.8;else if(f.mv=='pounce')r.rotation.z=.4}
 r.scale.setScalar(D[f.c][1]/75*(f.rage>0?1.2:1));
